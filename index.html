@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đăng ký đi nhậu 🍻</title>
+<style>
+body { background:black; color:#00ffcc; font-family:monospace; text-align:center; padding:40px 0; }
+button { padding:10px 20px; margin:10px; font-size:18px; border-radius:8px; border:1px solid #00ffcc; background:black; color:#00ffcc; cursor:pointer; }
+button:hover { background:#00ffcc; color:black; }
+input { padding:8px; font-size:16px; margin:6px; border-radius:6px; border:1px solid #00ffcc; background:black; color:#00ffcc; }
+#formContainer, #list { margin-top:20px; display:none; text-align:left; }
+.list-item { margin-bottom:8px; padding:6px 12px; border:1px solid #00ffcc; border-radius:6px; }
+.popup { background:#111; border:2px solid #00ffcc; padding:20px; border-radius:12px; display:inline-block; }
+</style>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body>
+
+<h1>🍻 Bình chọn đi nhậu 🍻</h1>
+
+<div id="buttons">
+  <button id="goBtn">Đi nhậu</button>
+  <button id="noBtn">Không đi</button>
+</div>
+
+<div id="formContainer">
+  <h2>Chọn ngày giờ đi nhậu</h2>
+  <input type="text" id="name" placeholder="Tên bạn" required><br>
+  <input type="date" id="date" required>
+  <input type="time" id="time" required><br>
+  <button id="submitBtn">Gửi</button>
+</div>
+
+<div id="popup" class="popup"></div>
+
+<h2>Danh sách đăng ký:</h2>
+<div id="list"></div>
+
+<script>
+// Firebase config (m của m đã thêm databaseURL)
+const firebaseConfig = {
+  apiKey: "AIzaSyDtwQeujQNc9pP_HsGjd5iF51WAlv_OaBY",
+  authDomain: "chonngay-bc2ef.firebaseapp.com",
+  databaseURL: "https://chonngay-bc2ef-default-rtdb.firebaseio.com",
+  projectId: "chonngay-bc2ef",
+  storageBucket: "chonngay-bc2ef.firebasestorage.app",
+  messagingSenderId: "326020235650",
+  appId: "1:326020235650:web:17b0f32a3ebc0a28fd4f9b",
+  measurementId: "G-NJ0959QNGS"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// Nút Đi nhậu
+document.getElementById("goBtn").addEventListener("click", () => {
+  document.getElementById("buttons").style.display="none";
+  document.getElementById("popup").style.display="none";
+  document.getElementById("formContainer").style.display="block";
+});
+
+// Nút Không đi
+document.getElementById("noBtn").addEventListener("click", () => {
+  document.getElementById("buttons").style.display="none";
+  document.getElementById("formContainer").style.display="none";
+  const popup = document.getElementById("popup");
+  popup.innerHTML = `Bạn bè nói nghĩa nói tình<br>Không đi nhậu được thì mình nghỉ chơi 😏`;
+  popup.style.display="block";
+});
+
+// Gửi form
+document.getElementById("submitBtn").addEventListener("click", ()=>{
+  const name = document.getElementById("name").value.trim();
+  const date = document.getElementById("date").value;
+  const time = document.getElementById("time").value;
+  if(!name || !date || !time) { alert("Nhập đầy đủ thông tin!"); return; }
+
+  db.ref("nhau/").push({name,date,time});
+  document.getElementById("name").value="";
+  document.getElementById("date").value="";
+  document.getElementById("time").value="";
+  alert("Đăng ký thành công!");
+});
+
+// Hiển thị danh sách realtime
+const listDiv = document.getElementById("list");
+db.ref("nhau/").on("value", snapshot => {
+  listDiv.innerHTML="";
+  snapshot.forEach(child=>{
+    const data = child.val();
+    const div = document.createElement("div");
+    div.className="list-item";
+    div.innerHTML=`<strong>${data.name}</strong> - ${data.date} lúc ${data.time}`;
+    listDiv.appendChild(div);
+  });
+  listDiv.style.display = snapshot.exists() ? "block" : "none";
+});
+</script>
+
+</body>
+</html>
